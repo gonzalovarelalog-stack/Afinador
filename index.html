@@ -31,10 +31,6 @@ svg{width:100%;height:auto;display:block}
 #info{color:var(--mute);font-size:15px;margin-top:6px;min-height:24px}
 #hint{font-size:18px;font-weight:600;min-height:28px;margin-top:4px}
 #needle{transition:transform .12s linear;transform-origin:150px 150px}
-.strings{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-.strings button{padding:0 2px;font-weight:600}
-.strings button.on{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
-.strings small{display:block;font-size:11px;color:var(--mute);font-weight:400;line-height:1}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row label{color:var(--mute);font-size:14px;flex:1 1 100%}
 .row select{flex:1}
@@ -42,11 +38,13 @@ svg{width:100%;height:auto;display:block}
 .cal output{min-width:76px;text-align:center;font-weight:600}
 #start{background:var(--ok);color:#06210f;border:0;font-weight:800;font-size:18px;min-height:56px}
 #start.stop{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.settings[hidden]{display:none}
 .settings{background:var(--panel);border-radius:20px;padding:16px;display:grid;gap:14px}
 .tog{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tog button{border:0;border-radius:0;flex:1;background:transparent}
 .tog button.on{background:var(--line);font-weight:600}
-#msg{color:var(--warn);font-size:14px;text-align:center;min-height:20px}
+#msg{color:var(--warn);font-size:14px;text-align:center;margin-top:-8px}
+#msg:empty{display:none}
 footer{color:var(--mute);font-size:13px;text-align:center;margin-top:auto}
 .brand{display:flex;align-items:center;gap:12px}
 .brand img{width:48px;height:48px;flex:none}
@@ -70,8 +68,17 @@ input[type=range]{flex:1 1 100%;order:-1;accent-color:var(--ok);height:44px}
 #mStart.stop{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 #tap{min-height:56px;font-weight:600}
 #preset{width:100%;font-weight:600}
+.head{position:relative;max-width:360px;margin:0 auto;width:100%}
+.hsvg{width:100%;height:auto;display:block}
+.hs{stroke:#d7dbe0;stroke-opacity:.75;transition:stroke .15s}
+.hs.on{stroke:var(--ok);stroke-opacity:1;filter:drop-shadow(0 0 3px var(--ok))}
+.sb{position:absolute;transform:translate(-50%,-50%);width:15.5%;min-width:48px;max-width:58px;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;
+  background:#232c35;border:1px solid #33404c;font-weight:700;font-size:16px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sb small{font-size:10px;color:var(--mute);font-weight:500}
+.sb.det{border-color:var(--ok);color:var(--ok);box-shadow:0 0 10px rgba(61,220,132,.35)}
+.sb.on{background:var(--ok);border-color:var(--ok);color:#06210f;box-shadow:0 0 14px rgba(61,220,132,.55)}
+.sb.on small{color:#0b3a1d}
 #mode{text-align:center;color:var(--mute);font-size:14px;margin-top:-8px;min-height:20px}
-.strings button{min-height:56px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -111,13 +118,13 @@ input[type=range]{flex:1 1 100%;order:-1;accent-color:var(--ok);height:44px}
   <div id="info">&nbsp;</div>
 </section>
 
+<button id="start">Comenzar</button>
+<div id="msg"></div>
 <select id="preset" aria-label="Instrumento"></select>
 
 <div class="strings" id="strings"></div>
 <div id="mode"></div>
 
-<button id="start">Comenzar</button>
-<div id="msg"></div>
 
 <section class="settings" id="settings" hidden>
   <div class="row">
@@ -197,13 +204,12 @@ const N={
   ameb:["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"]
 };
 const PRESETS={
-  gui:{n:"Guitarra",s:[40,45,50,55,59,64]},
-  guiB:{n:"Guitarra medio tono abajo",s:[39,44,49,54,58,63]},
-  bajo4:{n:"Bajo 4 cuerdas",s:[28,33,38,43]},
-  bajo5:{n:"Bajo 5 cuerdas",s:[23,28,33,38,43]},
-  uke:{n:"Ukelele",s:[67,60,64,69]},
-  charango:{n:"Charango",s:[67,72,76,69,76]},
-  violin:{n:"Violín / Mandolina",s:[55,62,69,76]},
+  gui:{n:"Guitarra",s:[40,45,50,55,59,64],L:[2,1,0],R:[3,4,5],sh:"gui"},
+  banjo:{n:"Banjo (4 pares)",s:[55,62,69,76],L:[1,0],R:[2,3],sh:"banjo",dbl:1},
+  mando:{n:"Mandolina",s:[55,62,69,76],L:[1,0],R:[2,3],sh:"mando",dbl:1},
+  violin:{n:"Violín",s:[55,62,69,76],L:[1,0],R:[2,3],sh:"violin"},
+  bajo5:{n:"Bajo 5 cuerdas",s:[23,28,33,38,43],L:[2,1,0],R:[3,4],sh:"bass"},
+  uke:{n:"Ukelele",s:[67,60,64,69],L:[1,0],R:[2,3],sh:"uke"},
   crom:{n:"Cromático (cualquier instrumento)",s:[]}
 };
 
@@ -234,14 +240,75 @@ function renderSettings(){
   [...$("accTog").children].forEach(b=>b.classList.toggle("on",b.dataset.v===st.acc));
   renderStrings();
 }
+const SH={
+  gui:{hw:60,nk:30,w:["#a7622e","#5a2f12"],top:14},
+  bass:{hw:62,nk:30,w:["#5a4030","#211510"],top:14},
+  banjo:{hw:50,nk:26,w:["#c4813f","#7a4419"],top:10},
+  mando:{hw:50,nk:26,w:["#8c4a1f","#3e1d09"],top:10},
+  uke:{hw:48,nk:28,w:["#d29b62","#8a5830"],top:18},
+  violin:{hw:24,nk:18,w:["#8a3a14","#3a160a"],top:44}
+};
+function headSVG(p){
+  const sh=SH[p.sh],c=170,rows=Math.max(p.L.length,p.R.length),gap=p.dbl?84:70,y0=58;
+  const H=y0+rows*gap+30,{hw,nk}=sh,n=p.s.length,pos=[],strs=[];
+  let g=`<defs><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="${sh.w[1]}"/><stop offset=".5" stop-color="${sh.w[0]}"/><stop offset="1" stop-color="${sh.w[1]}"/></linearGradient>
+  <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".55" stop-color="#9aa3ad"/><stop offset="1" stop-color="#5d656e"/></linearGradient></defs>`;
+  // cuerpo del clavijero
+  if(p.sh==="violin"){
+    g+=`<path d="M${c-hw} ${sh.top} L${c+hw} ${sh.top} L${c+nk} ${H} L${c-nk} ${H} Z" fill="url(#wd)"/>
+    <circle cx="${c}" cy="26" r="22" fill="url(#wd)"/><circle cx="${c}" cy="26" r="12" fill="none" stroke="#2a0f05" stroke-width="3"/><circle cx="${c}" cy="26" r="4" fill="#2a0f05"/>
+    <rect x="${c-12}" y="${sh.top+8}" width="24" height="${H-sh.top-20}" rx="6" fill="#1a0a04" opacity=".6"/>`;
+  }else{
+    g+=`<path d="M${c-hw} ${sh.top+14} Q${c} ${sh.top-14} ${c+hw} ${sh.top+14} L${c+hw-4} ${H-50} Q${c+nk+4} ${H-30} ${c+nk} ${H} L${c-nk} ${H} Q${c-nk-4} ${H-30} ${c-hw+4} ${H-50} Z" fill="url(#wd)" stroke="#e8d8c0" stroke-opacity=".35" stroke-width="2"/>`;
+  }
+  const nutX=k=>c-nk+7+(n>1?k*(2*nk-14)/(n-1):nk-7);
+  const peg=(side,y,i)=>{
+    const sg=side<0?-1:1;let px;
+    if(p.sh==="violin"){
+      px=c+sg*6;
+      g+=`<line x1="${c+sg*hw}" y1="${y}" x2="${c+sg*(hw+12)}" y2="${y}" stroke="#111" stroke-width="7"/>
+      <ellipse cx="${c+sg*(hw+30)}" cy="${y}" rx="20" ry="12" fill="#3a2418" stroke="#a07050" stroke-width="2"/><ellipse cx="${c+sg*(hw+30)}" cy="${y-4}" rx="10" ry="3" fill="#c8a080" opacity=".35"/>`;
+    }else{
+      px=c+sg*(hw-16);
+      g+=`<rect x="${sg<0?c-hw-10:c+hw}" y="${y-4}" width="10" height="8" fill="#8d959e"/>
+      <rect x="${sg<0?c-hw-36:c+hw+10}" y="${y-13}" width="26" height="26" rx="9" fill="url(#mt)" stroke="#3b4148" stroke-width="1"/>
+      <circle cx="${px}" cy="${y}" r="7" fill="url(#mt)" stroke="#3b4148"/>`;
+    }
+    strs.push({i,x:px,y});
+  };
+  const place=(arr,side)=>arr.forEach((i,k)=>{
+    const y=y0+k*gap+gap/2-10;
+    if(p.dbl){peg(side,y-17,i);peg(side,y+17,i)}else peg(side,y,i);
+    pos.push({i,x:side<0?36:304,y});
+  });
+  place(p.L,-1);place(p.R,1);
+  // cuerdas
+  const order=[...p.s.keys()].sort((a,b)=>p.s[a]-p.s[b]||a-b);
+  const cnt={};
+  strs.forEach(t=>{
+    const k=order.indexOf(t.i),ix=t.i;cnt[t.i]=(cnt[t.i]||0)+1;
+    const off=p.dbl?(cnt[t.i]===1?-2.5:2.5):0;
+    const wd=(1.1+1.6*(1-k/Math.max(1,n-1))).toFixed(1);
+    g+=`<line class="hs" data-s="${t.i}" x1="${t.x}" y1="${t.y}" x2="${(nutX(ix)+off).toFixed(1)}" y2="${H-8}" stroke-width="${wd}"/>`;
+  });
+  g+=`<rect x="${c-nk}" y="${H-8}" width="${2*nk}" height="8" rx="2" fill="#efe6d0"/>`;
+  return {svg:`<svg viewBox="0 0 340 ${H}" class="hsvg">${g}</svg>`,pos,H};
+}
 function renderStrings(){
-  const s=PRESETS[st.preset].s;
-  $("strings").innerHTML=s.map((m,i)=>{const x=nameOf(m);return `<button data-i="${i}" data-m="${m}">${x.n}<small>${s.length-i}ª</small></button>`}).join("");
+  const p=PRESETS[st.preset],s=p.s;
+  if(!s.length){$("strings").innerHTML="";renderMode();return}
+  const h=headSVG(p);
+  $("strings").innerHTML=`<div class="head">${h.svg}${h.pos.map(q=>{const x=nameOf(s[q.i]);
+    return `<button class="sb" data-i="${q.i}" data-m="${s[q.i]}" style="left:${(q.x/340*100).toFixed(2)}%;top:${(q.y/h.H*100).toFixed(2)}%" aria-label="Cuerda ${s.length-q.i}, ${x.n}">${x.n}<small>${s.length-q.i}ª</small></button>`}).join("")}</div>`;
   renderMode();
+}
+function mark(det){
+  document.querySelectorAll("#strings .sb").forEach(b=>{const i=+b.dataset.i;b.classList.toggle("on",lock===i);b.classList.toggle("det",lock===null&&det===i)});
+  document.querySelectorAll("#strings .hs").forEach(l=>{const i=+l.dataset.s;l.classList.toggle("on",lock!==null?lock===i:det===i)});
 }
 function renderMode(){
   const s=PRESETS[st.preset].s;
-  document.querySelectorAll("#strings button").forEach(b=>b.classList.toggle("on",lock!==null&&+b.dataset.i===lock));
+  mark(null);
   $("mode").textContent=!s.length?"Toca cualquier nota":lock===null?"Modo automático: detecta la cuerda sola":`Afinando la ${s.length-lock}ª cuerda (${nameOf(s[lock]).n})`;
 }
 $("cfgBtn").onclick=()=>{$("settings").hidden=!$("settings").hidden};
@@ -341,7 +408,7 @@ function loop(){
 
 function show(f){
   const note=$("note"),needle=$("needle");
-  document.querySelectorAll("#strings button").forEach(b=>b.classList.toggle("on",lock!==null&&+b.dataset.i===lock));
+  mark(null);
   if(!f){note.textContent="–";note.style.color="";needle.style.transform="rotate(0deg)";$("needleLine").setAttribute("stroke","#eef2f5");$("info").innerHTML="&nbsp;";return}
   const midiF=69+12*Math.log2(f/st.a4);
   let target=Math.round(midiF);
@@ -350,7 +417,7 @@ function show(f){
   else if(s.length){
     let bi=0,bd=Infinity;
     s.forEach((m,i)=>{const d=Math.abs(midiF-m);if(d<bd){bd=d;bi=i}});
-    if(bd<=3){target=s[bi];document.querySelector(`#strings button[data-i="${bi}"]`)?.classList.add("on")}
+    if(bd<=3){target=s[bi];mark(bi)}
   }
   let cents=(midiF-target)*100;
   const x=nameOf(target);

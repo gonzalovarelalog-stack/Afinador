@@ -1,5 +1,5 @@
 // Cambia el número de versión cada vez que subas un index.html nuevo
-const CACHE = "afinador-v5";
+const CACHE = "afinador-v7";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "logo.png", "icon-maskable.png"];
 
 self.addEventListener("install", e => {
