@@ -24,6 +24,17 @@ h1{font-size:22px;margin:0;font-weight:800}
 button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
 .icon{width:44px;padding:0;font-size:20px}
+.hbtns{display:flex;gap:8px}
+.inst{display:flex;align-items:center;gap:6px;background:#0f3a63;border-color:#1e6bff;color:#cfe3ff;font-weight:600;font-size:15px}
+.inst[hidden]{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-width:520px;width:100%;display:grid;gap:12px}
+.sheet h2{margin:0;font-size:20px}
+.sheet ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.sheet svg,.inst svg{width:20px;height:20px;display:inline-block;flex:none}
+.sheet svg{vertical-align:-4px}
+#instClose{background:var(--ok);color:#06210f;border:0;font-weight:700}
 .gauge{background:var(--panel);border-radius:20px;padding:16px 16px 20px;text-align:center;position:relative}
 svg{width:100%;height:auto;display:block}
 #note{font-size:88px;font-weight:800;line-height:1;margin-top:-8px;transition:color .15s}
@@ -87,8 +98,18 @@ input[type=range]{flex:1 1 100%;order:-1;accent-color:var(--ok);height:44px}
 <main>
 <header>
   <div class="brand"><img src="logo.png" alt="Logo GV Afinador Digital" width="48" height="48"><h1 id="title">Afinador</h1></div>
-  <button class="icon" id="cfgBtn" aria-label="Ajustes">⚙</button>
+  <div class="hbtns">
+    <button id="instBtn" class="inst" hidden aria-label="Instalar app"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Instalar</span></button>
+    <button class="icon" id="cfgBtn" aria-label="Ajustes">⚙</button>
+  </div>
 </header>
+<div class="modal" id="instModal" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="instTitle">
+    <h2 id="instTitle">Instalar la app</h2>
+    <div id="instBody"></div>
+    <button id="instClose">Entendido</button>
+  </div>
+</div>
 
 <nav class="tabs" id="tabs">
   <button data-v="tuner" class="on">Afinador</button>
@@ -511,6 +532,31 @@ $("tabs").onclick=e=>{
   if(tuner&&mRun)mStop();
   if(!tuner&&running)stop();
 };
+
+// ---------- Instalar ----------
+{
+  const btn=$("instBtn"),modal=$("instModal");
+  const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let deferred=null;
+  if(!standalone())btn.hidden=false;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone())btn.hidden=false});
+  addEventListener("appinstalled",()=>{btn.hidden=true;deferred=null});
+  const share='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+  btn.onclick=async()=>{
+    if(deferred){
+      deferred.prompt();
+      try{const r=await deferred.userChoice;if(r.outcome==="accepted")btn.hidden=true}catch(e){}
+      deferred=null;return;
+    }
+    $("instBody").innerHTML=isIOS
+      ?`<ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> ${share}</li><li>Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li></ol>`
+      :`<ol><li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li></ol>`;
+    modal.hidden=false;
+  };
+  $("instClose").onclick=()=>{modal.hidden=true};
+  modal.onclick=e=>{if(e.target===modal)modal.hidden=true};
+}
 
 renderSettings();
 renderMetro();
