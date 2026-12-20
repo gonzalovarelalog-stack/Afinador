@@ -49,7 +49,7 @@ svg{width:100%;height:auto;display:block}
 #msg{color:var(--warn);font-size:14px;text-align:center;min-height:20px}
 footer{color:var(--mute);font-size:13px;text-align:center;margin-top:auto}
 .brand{display:flex;align-items:center;gap:12px}
-.brand img{width:48px;height:48px;border-radius:50%;background:#fff;padding:2px;flex:none}
+.brand img{width:48px;height:48px;flex:none}
 .tabs{display:flex;background:var(--panel);border-radius:14px;padding:4px;gap:4px}
 .tabs button{flex:1;border:0;background:transparent;border-radius:10px;font-weight:600;color:var(--mute)}
 .tabs button.on{background:var(--line);color:var(--ink)}
@@ -79,7 +79,7 @@ input[type=range]{flex:1 1 100%;order:-1;accent-color:var(--ok);height:44px}
 <body>
 <main>
 <header>
-  <div class="brand"><img src="logo.png" alt="Logo Misión Ev. Iglesias Cristianas" width="48" height="48"><h1 id="title">Afinador</h1></div>
+  <div class="brand"><img src="logo.png" alt="Logo GV Afinador Digital" width="48" height="48"><h1 id="title">Afinador</h1></div>
   <button class="icon" id="cfgBtn" aria-label="Ajustes">⚙</button>
 </header>
 
@@ -91,14 +91,19 @@ input[type=range]{flex:1 1 100%;order:-1;accent-color:var(--ok);height:44px}
 <div class="view" id="tunerView">
 
 <section class="gauge" aria-live="polite">
-  <svg viewBox="0 0 300 170" aria-hidden="true">
-    <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#2a333c" stroke-width="14" stroke-linecap="round"/>
-    <path d="M131.4 31.4 A120 120 0 0 1 168.6 31.4" fill="none" stroke="#3ddc84" stroke-width="14"/>
-    <g id="ticks"></g>
-    <text x="30" y="168" fill="#8b98a5" font-size="12" text-anchor="middle">-50</text>
-    <text x="150" y="20" fill="#8b98a5" font-size="12" text-anchor="middle">0</text>
-    <text x="270" y="168" fill="#8b98a5" font-size="12" text-anchor="middle">+50</text>
-    <g id="needle"><line x1="150" y1="150" x2="150" y2="44" stroke="#eef2f5" stroke-width="4" stroke-linecap="round"/></g>
+  <svg viewBox="0 0 300 175" aria-hidden="true">
+    <defs>
+      <filter id="glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="340" height="215">
+        <feGaussianBlur stdDeviation="2.4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path d="M28 150 A122 122 0 0 1 272 150" fill="none" stroke="#1d252d" stroke-width="30"/>
+    <g id="ticks" filter="url(#glow)"></g>
+    <path d="M143 14 L157 14 L150 26 Z" fill="#39ff6a" filter="url(#glow)"/>
+    <text x="22" y="170" fill="#ff4d4d" font-size="12" text-anchor="middle">−50</text>
+    <text x="278" y="170" fill="#3d8bff" font-size="12" text-anchor="middle">+50</text>
+    <g id="needle" filter="url(#glow)"><line id="needleLine" x1="150" y1="150" x2="150" y2="42" stroke="#eef2f5" stroke-width="4" stroke-linecap="round"/></g>
     <circle cx="150" cy="150" r="9" fill="#eef2f5"/>
   </svg>
   <div id="note">–</div>
@@ -213,9 +218,11 @@ const nameOf=m=>{const a=N[st.names+st.acc];return {n:a[((m%12)+12)%12],o:Math.f
 const freqOf=m=>st.a4*Math.pow(2,(m-69)/12);
 
 // ticks
-$("ticks").innerHTML=Array.from({length:11},(_,i)=>{
-  const a=Math.PI+i*Math.PI/10, r1=i%5?100:94, r2=110;
-  return `<line x1="${150+r1*Math.cos(a)}" y1="${150+r1*Math.sin(a)}" x2="${150+r2*Math.cos(a)}" y2="${150+r2*Math.sin(a)}" stroke="#8b98a5" stroke-width="2"/>`;
+const hueAt=c=>c<=0?120*(1+c/50):120+95*(c/50);
+const colAt=c=>`hsl(${hueAt(Math.max(-50,Math.min(50,c)))} 100% 55%)`;
+$("ticks").innerHTML=Array.from({length:41},(_,i)=>{
+  const c=-50+i*2.5,a=Math.PI+i*Math.PI/40,maj=i%4===0,r1=maj?104:110,r2=130-6;
+  return `<line x1="${(150+r1*Math.cos(a)).toFixed(1)}" y1="${(150+r1*Math.sin(a)).toFixed(1)}" x2="${(150+r2*Math.cos(a)).toFixed(1)}" y2="${(150+r2*Math.sin(a)).toFixed(1)}" stroke="${colAt(c)}" stroke-width="${maj?3.5:2.5}" stroke-linecap="round"/>`;
 }).join("");
 
 // settings UI
@@ -335,7 +342,7 @@ function loop(){
 function show(f){
   const note=$("note"),needle=$("needle");
   document.querySelectorAll("#strings button").forEach(b=>b.classList.toggle("on",lock!==null&&+b.dataset.i===lock));
-  if(!f){note.textContent="–";note.style.color="";needle.style.transform="rotate(0deg)";$("info").innerHTML="&nbsp;";return}
+  if(!f){note.textContent="–";note.style.color="";needle.style.transform="rotate(0deg)";$("needleLine").setAttribute("stroke","#eef2f5");$("info").innerHTML="&nbsp;";return}
   const midiF=69+12*Math.log2(f/st.a4);
   let target=Math.round(midiF);
   const s=PRESETS[st.preset].s;
@@ -351,7 +358,8 @@ function show(f){
   const cl=Math.max(-50,Math.min(50,cents));
   needle.style.transform=`rotate(${cl*1.8}deg)`;
   const ac=Math.abs(cents);
-  const col=ac<=5?"var(--ok)":ac<=15?"var(--warn)":"var(--bad)";
+  const col=colAt(cents);
+  $("needleLine").setAttribute("stroke",col);
   note.style.color=col;
   $("hint").style.color=col;
   $("hint").textContent=ac<=5?"¡Afinado! ✓":cents<0?"Un poco bajo: aprieta la clavija ↑":"Un poco alto: suelta la clavija ↓";
